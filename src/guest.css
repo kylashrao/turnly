@@ -98,6 +98,7 @@
 .guest-ring > strong { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--surface); font-size: 1.4rem; }
 .guest-notification { display: flex; align-items: start; gap: .48rem; margin: 0; padding: .65rem; border-radius: .55rem; background: var(--guest-tint); font-size: .83rem; }
 .guest-notification svg { margin-top: .08rem; color: var(--guest-accent); }
+.guest-ticket-sound { justify-self: start; font-size: .83rem; }
 .guest-leave { justify-self: start; }
 .guest-pass[data-turn="true"] { border-color: var(--completed); }
 .guest-turn { display: flex; align-items: center; gap: .68rem; padding: .8rem; border: 1px solid var(--completed); border-radius: .65rem;

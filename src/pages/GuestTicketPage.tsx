@@ -1,9 +1,10 @@
-import { ArrowLeft, Bell, CircleCheck, Clock3, Ticket } from 'lucide-react'
+import { ArrowLeft, Bell, CircleCheck, Clock3, Ticket, Volume2 } from 'lucide-react'
 import { useRef, useState, type CSSProperties } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { GuestBrand, GuestFrame, GuestLanguage, GuestLinks, LocationAddress } from '../components/GuestControls'
 import { Modal } from '../components/OperationsControls'
 import { useGuestSnapshot } from '../hooks/useGuestSnapshot'
+import { useTicketChime } from '../hooks/useTicketChime'
 import type { Preferences } from '../hooks/usePreferences'
 import { guestMessages, joinPath, type GuestTicket } from '../lib/guest'
 import { supabase } from '../lib/supabase'
@@ -31,6 +32,8 @@ function GuestTicketPass({ entryId, preferences }: { entryId?: string; preferenc
   const turn = ticket ? ['called', 'notified', 'ready'].includes(ticket.status) && !left : false
   const cancelled = left || Boolean(ticket && ['cancelled', 'canceled'].includes(ticket.status))
   const finished = Boolean(ticket && terminalStatuses.includes(ticket.status))
+  const soundActive = Boolean(location && ticket && !cancelled && !finished && ticket.status !== 'serving')
+  const sound = useTicketChime(turn)
   const notificationChannels = ticket?.notifications?.map(channel => channels[channel.toLowerCase()]).filter(Boolean) ?? []
   const ringProgress = ticket ? Math.max(7, Math.min(100, Math.round(100 * (1 - ticket.ahead / Math.max(ticket.initial_ahead + 1, ticket.ahead + 1))))) : 0
   const appointment = ticket?.scheduled && Date.parse(ticket.scheduled) > Date.now() && location
@@ -91,6 +94,10 @@ function GuestTicketPass({ entryId, preferences }: { entryId?: string; preferenc
               {!cancelled && !finished && <p className="guest-notification"><Bell size={18} aria-hidden="true" />
                 {notificationChannels.length ? text.notify.replace('{channels}', notificationChannels.join(' / ')) : text.keepOpen}
               </p>}
+              {soundActive && sound === 'locked' && (
+                <button type="button" className="guest-button guest-ticket-sound"><Volume2 size={16} aria-hidden="true" />{text.enableSound}</button>
+              )}
+              {soundActive && sound === 'unavailable' && <p className="guest-notification">{text.soundUnavailable}</p>}
               {!cancelled && !finished && ticket.status !== 'serving' && (
                 <button type="button" className="guest-button guest-leave" onClick={() => { setError(false); setConfirm(true) }}>{text.leave}</button>
               )}
